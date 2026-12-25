@@ -1,0 +1,55 @@
+# This file stores configurations for your Shopify app.
+name = "AMEND"
+client_id = ""
+application_url = "https://amend-app.example.com"
+embedded = true
+
+[build]
+automatically_update_urls_on_dev = true
+
+[access_scopes]
+# Learn more at https://shopify.dev/docs/apps/tools/cli/configuration#access_scopes
+scopes = "read_orders,write_orders,read_order_edits,write_order_edits,customer_read_orders,customer_write_orders"
+
+[auth]
+redirect_urls = [ "https://amend-app.example.com/auth/callback" ]
+
+[webhooks]
+api_version = "2026-10"
+
+  [[webhooks.subscriptions]]
+  topics = [ "app/uninstalled" ]
+  uri = "/webhooks/app/uninstalled"
+
+  [[webhooks.subscriptions]]
+  topics = [ "app/scopes_update" ]
+  uri = "/webhooks/app/scopes_update"
+
+  [[webhooks.subscriptions]]
+  topics = [ "requested_order_edit/created" ]
+  uri = "/webhooks/requested_order_edit/created"
+
+  [[webhooks.subscriptions]]
+  topics = [ "requested_order_edit/resolved" ]
+  uri = "/webhooks/requested_order_edit/resolved"
+
+  [[webhooks.subscriptions]]
+  topics = [ "requested_order_edit/declined" ]
+  uri = "/webhooks/requested_order_edit/declined"
+
+  [[webhooks.subscriptions]]
+  topics = [ "orders/updated" ]
+  uri = "/webhooks/orders/updated"
+
+  # Mandatory compliance topics for Shopify App Store distribution
+  [[webhooks.subscriptions]]
+  uri = "/webhooks/customers/data_request"
+  compliance_topics = [ "customers/data_request" ]
+
+  [[webhooks.subscriptions]]
+  uri = "/webhooks/customers/redact"
+  compliance_topics = [ "customers/redact" ]
+
+  [[webhooks.subscriptions]]
+  uri = "/webhooks/shop/redact"
+  compliance_topics = [ "shop/redact" ]

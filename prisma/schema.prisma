@@ -1,0 +1,139 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// SQLite is used for local development. Switch provider to "postgresql" and
+// set DATABASE_URL in production.
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Session {
+  id                  String    @id
+  shop                String
+  state               String
+  isOnline            Boolean   @default(false)
+  scope               String?
+  expires             DateTime?
+  accessToken         String
+  userId              BigInt?
+  firstName           String?
+  lastName            String?
+  email               String?
+  accountOwner        Boolean   @default(false)
+  locale              String?
+  collaborator        Boolean?  @default(false)
+  emailVerified       Boolean?  @default(false)
+  refreshToken        String?
+  refreshTokenExpires DateTime?
+}
+
+model Shop {
+  id            String               @id @default(cuid())
+  shopDomain    String               @unique
+  installed     Boolean              @default(true)
+  uninstalledAt DateTime?
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+  requests      OrderChangeRequest[]
+  subscriptions AppSubscription[]
+}
+
+model OrderChangeRequest {
+  id                     String           @id @default(cuid())
+  shopId                 String
+  shop                   Shop             @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  shopifyOrderId         String
+  shopifyOrderName       String
+  shopifyRequestedEditId String
+  customerId             String?
+  status                 String           @default("PENDING") // PENDING | APPROVED | DECLINED | FAILED
+  processingState        String           @default("IDLE") // IDLE | PROCESSING | COMPLETED | FAILED
+  processingLockAt       DateTime?
+  declineReason          String?
+  errorMessage           String?
+  requestedAt            DateTime
+  resolvedAt             DateTime?
+  declinedAt             DateTime?
+  createdAt              DateTime         @default(now())
+  updatedAt              DateTime         @updatedAt
+  items                  RequestedItem[]
+  history                RequestHistory[]
+
+  @@unique([shopId, shopifyRequestedEditId])
+  @@index([shopId, status])
+  @@index([shopId, shopifyOrderId])
+  @@index([shopId, shopifyOrderName])
+}
+
+model RequestedItem {
+  id                           String             @id @default(cuid())
+  requestId                    String
+  request                      OrderChangeRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  shopifyRequestedEditLineItemId String?
+  shopifyLineItemId            String
+  shopifyProductId             String?
+  shopifyVariantId             String?
+  productTitle                 String
+  variantTitle                 String?
+  requestedQuantity            Int
+  originalQuantity             Int?
+  resolvedQuantity             Int                @default(0)
+  createdAt                    DateTime           @default(now())
+  updatedAt                    DateTime           @updatedAt
+
+  @@unique([requestId, shopifyLineItemId])
+  @@index([requestId])
+}
+
+model RequestHistory {
+  id             String             @id @default(cuid())
+  requestId      String
+  request        OrderChangeRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  previousStatus String?
+  newStatus      String
+  action         String             // CREATED | APPROVED | DECLINED | FAILED | SYNCED
+  actorType      String             // CUSTOMER | MERCHANT | SYSTEM | WEBHOOK
+  reason         String?
+  errorDetail    String?
+  createdAt      DateTime           @default(now())
+
+  @@index([requestId, createdAt])
+}
+
+model WebhookEvent {
+  id             String    @id @default(cuid())
+  shopDomain     String
+  webhookId      String
+  topic          String
+  eventTimestamp DateTime?
+  status         String    @default("PROCESSED") // PROCESSED | FAILED
+  errorMessage   String?
+  createdAt      DateTime  @default(now())
+
+  @@unique([shopDomain, webhookId])
+  @@index([shopDomain, topic])
+}
+
+model AppSubscription {
+  id                    String    @id @default(cuid())
+  shopId                String
+  shop                  Shop      @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  shopifySubscriptionId String    @unique
+  name                  String
+  status                String    // PENDING | ACTIVE | CANCELLED | DECLINED | EXPIRED | FROZEN
+  priceAmount           Float
+  currencyCode          String    @default("USD")
+  trialDays             Int       @default(14)
+  trialEndsAt           DateTime?
+  currentPeriodEnd      DateTime?
+  test                  Boolean   @default(true)
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([shopId, status])
+}

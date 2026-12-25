@@ -1,0 +1,13 @@
+{
+  "name": "order-status-amend",
+  "private": true,
+  "version": "1.0.0",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@shopify/ui-extensions": "2026.10.0",
+    "preact": "^10.25.4"
+  },
+  "devDependencies": {
+    "@shopify/ui-extensions-types": "2026.10.0"
+  }
+}

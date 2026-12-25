@@ -1,0 +1,14 @@
+api_version = "2026-10"
+
+[[extensions]]
+name = "Amend your order"
+handle = "order-status-amend"
+type = "ui_extension"
+description = "Allows customers to request removal or quantity reduction of unfulfilled items on their order."
+
+[[extensions.targeting]]
+module = "./src/OrderStatusBlock.tsx"
+target = "customer-account.order-status.block.render"
+
+[extensions.capabilities]
+api_access = true
